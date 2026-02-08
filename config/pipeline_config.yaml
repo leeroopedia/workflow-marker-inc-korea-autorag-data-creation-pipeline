@@ -1,0 +1,60 @@
+# Full Pipeline Configuration
+#
+# End-to-end configuration for the data creation pipeline.
+# This file is used by scripts/run_pipeline.py.
+
+# --- Parsing ---
+parsing:
+  data_path_glob: "data/raw/*"
+  all_files: false
+  modules:
+    - module_type: langchain_parse
+      file_type: pdf
+      parse_method: pdfminer
+
+# --- Chunking ---
+chunking:
+  modules:
+    - module_type: langchain_chunk
+      chunk_method: recursive
+      chunk_size: 512
+      chunk_overlap: 64
+
+# --- QA Generation ---
+qa_generation:
+  # Number of passages to sample for QA pair generation
+  num_samples: 100
+  random_state: 42
+
+  # Query generation settings
+  query:
+    type: factoid         # factoid | concept_completion
+    model_name: gpt-4o-2024-08-06
+    lang: en
+    batch_size: 32
+
+  # Answer generation settings
+  answer:
+    types:                # Can chain multiple answer styles
+      - basic
+      - concise
+    model_name: gpt-4o-2024-08-06
+    lang: en
+    batch_size: 32
+
+# --- Filtering ---
+filtering:
+  # Rule-based don't-know filter (no LLM cost)
+  dontknow:
+    method: rule_based    # rule_based | openai
+    lang: en
+
+  # Optional: Passage dependency filter (requires LLM)
+  # passage_dependency:
+  #   model_name: gpt-4o-mini-2024-07-18
+  #   lang: en
+
+# --- Output ---
+output:
+  qa_save_path: "data/output/qa.parquet"
+  corpus_save_path: "data/output/corpus.parquet"

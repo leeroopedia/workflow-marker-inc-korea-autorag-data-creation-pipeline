@@ -1,0 +1,15 @@
+# Document Chunking Configuration
+#
+# Defines chunking strategies to split parsed documents into passages.
+# Multiple modules can be specified to compare different strategies.
+#
+# Supported chunk_method values:
+#   - token: Fixed-size token-based splitting
+#   - sentence: Sentence-aware splitting
+#   - recursive: Recursive character splitting (LangChain default)
+
+modules:
+  - module_type: langchain_chunk
+    chunk_method: recursive
+    chunk_size: 512
+    chunk_overlap: 64
